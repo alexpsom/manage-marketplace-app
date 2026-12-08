@@ -22,9 +22,10 @@
 
 
 Πως λειτουργεί:
-1.Πατήστε το πράσινο κουμπί <> Code > καρτέλα Codespaces > Create codespace on main.
-2.Μόλις ανοίξει το περιβάλλον, γράψτε στο Terminal κάτω:
+1.Να ειστε sing in στο gifthub
+2.Πατήστε το πράσινο κουμπί <> Code > καρτέλα Codespaces > Create codespace on main.
+3.Μόλις ανοίξει το περιβάλλον, γράψτε στο Terminal κάτω:
 npm install
 και μετά:
 npm run dev
-3.Πατήστε Open in Browser που θα εμφανηστει
+4.Πατήστε Open in Browser που θα εμφανηστει
