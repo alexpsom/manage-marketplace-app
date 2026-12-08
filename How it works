@@ -1,0 +1,8 @@
+Πατήστε το πράσινο κουμπί <> Code > καρτέλα Codespaces > Create codespace on main.
+
+Μόλις ανοίξει το περιβάλλον, γράψτε στο Terminal κάτω:
+npm install
+και μετά:
+npm run dev
+
+Πατήστε Open in Browser που θα εμφανηστει
