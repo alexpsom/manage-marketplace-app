@@ -61,3 +61,20 @@ export interface InspectionReport {
   created_at: string;
   updated_at: string;
 }
+
+export interface SellerReview {
+  id: string;
+  buyer_name: string;
+  rating: number;
+  date: string;
+  item_bought: string;
+  comment: string;
+  verified_inspection: boolean;
+}
+
+export interface SellerTrustProfile {
+  rating: number;
+  reviewCount: number;
+  passedChecks: number;
+  reviews: SellerReview[];
+}
