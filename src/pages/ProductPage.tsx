@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ArrowLeft, Fingerprint, Loader2, ShieldCheck, Store } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, ChevronDown, ChevronUp, Fingerprint, Loader2, ShieldCheck, Star, Store } from 'lucide-react';
 import ListingBadges from '@/components/catalog/ListingBadges';
 import StatePanel from '@/components/ui/StatePanel';
 import { buttonBase, buttonVariants } from '@/components/ui/styles';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { CATEGORY_LABELS, INSPECTION_FEE_EUR } from '@/lib/constants';
+import { CATEGORY_LABELS, getSellerTrustProfile, INSPECTION_FEE_EUR } from '@/lib/constants';
 import { formatEur } from '@/lib/format';
 
 interface ProductPageProps {
@@ -17,6 +17,7 @@ export default function ProductPage({ listingId, onBack, onOrderPlaced }: Produc
   const { getListing, placeOrder } = useMarketplace();
   const [inspectionOptIn, setInspectionOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showAllReviews, setShowAllReviews] = useState(false);
 
   const listing = getListing(listingId);
 
@@ -32,6 +33,8 @@ export default function ProductPage({ listingId, onBack, onOrderPlaced }: Produc
     );
   }
 
+  const trust = getSellerTrustProfile(listing.seller_name, listing.seller_verified);
+  const visibleReviews = showAllReviews ? trust.reviews : trust.reviews.slice(0, 2);
   const total = listing.price_eur + (inspectionOptIn ? INSPECTION_FEE_EUR : 0);
 
   async function handlePurchase() {
@@ -75,10 +78,24 @@ export default function ProductPage({ listingId, onBack, onOrderPlaced }: Produc
               </p>
             </div>
           </div>
-          <p className="flex items-center gap-2 text-sm text-slate-300">
-            <Store className="h-4 w-4 text-slate-400" />
-            Sold by {listing.seller_name}
-          </p>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-sm">
+            <div className="flex items-center gap-2 text-slate-200">
+              <Store className="h-4 w-4 text-slate-400" />
+              <span className="font-medium">{listing.seller_name}</span>
+              {listing.seller_verified && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                  Verified Seller
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1 text-xs font-semibold text-gold-300">
+              <Star className="h-3.5 w-3.5 fill-gold-300 text-gold-300" />
+              <span>{trust.rating.toFixed(1)}</span>
+              <span className="font-normal text-slate-400">({trust.reviewCount} reviews)</span>
+            </div>
+          </div>
         </section>
 
         <section className="space-y-3 rounded-3xl border border-slate-800 bg-slate-900/70 p-5">
@@ -91,6 +108,81 @@ export default function ProductPage({ listingId, onBack, onOrderPlaced }: Produc
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-label="Seller trust and reviews" className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/70 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-slate-50">Seller Trust & Buyer Reviews</h2>
+                {listing.seller_verified && (
+                  <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    {trust.passedChecks} Passed HQ Checks
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                Feedback from buyers who purchased high-value items from {listing.seller_name}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-gold-400/30 bg-gold-400/10 px-3 py-1.5">
+              <Star className="h-4 w-4 fill-gold-300 text-gold-300" />
+              <span className="text-sm font-bold text-gold-300">{trust.rating.toFixed(1)}</span>
+              <span className="text-xs text-slate-400">/ 5</span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {visibleReviews.map((review) => (
+              <div key={review.id} className="space-y-2 rounded-2xl border border-slate-800/90 bg-slate-950/60 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-100">{review.buyer_name}</span>
+                    {review.verified_inspection && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300">
+                        <ShieldCheck className="h-3 w-3" />
+                        Verified Legit Check
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-slate-500">{review.date}</span>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star
+                      key={idx}
+                      className={`h-3 w-3 ${
+                        idx < Math.round(review.rating) ? 'fill-gold-300 text-gold-300' : 'text-slate-700'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-1.5 text-[11px] text-slate-400">· {review.item_bought}</span>
+                </div>
+
+                <p className="text-xs leading-relaxed text-slate-300">{review.comment}</p>
+              </div>
+            ))}
+          </div>
+
+          {trust.reviews.length > 2 && (
+            <button
+              type="button"
+              onClick={() => setShowAllReviews((prev) => !prev)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/50 py-2 text-xs font-semibold text-slate-300 transition hover:border-slate-700 hover:text-slate-100"
+            >
+              {showAllReviews ? (
+                <>
+                  Show fewer reviews <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  View all {trust.reviews.length} buyer reviews <ChevronDown className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          )}
         </section>
 
         <section
