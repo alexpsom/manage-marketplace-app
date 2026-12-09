@@ -73,3 +73,74 @@ export const STATUS_COPY: Record<OrderStatus, { label: string; description: stri
     tone: 'amber',
   },
 };
+
+import type { SellerTrustProfile } from '@/types';
+
+const SELLER_PROFILES_BY_NAME: Record<string, SellerTrustProfile> = {
+  default_verified: {
+    rating: 4.9,
+    reviewCount: 14,
+    passedChecks: 14,
+    reviews: [
+      {
+        id: 'rev-1',
+        buyer_name: 'Nikos K.',
+        rating: 5,
+        date: '2 weeks ago',
+        item_bought: 'PlayStation 5 Pro 2TB',
+        comment: 'Passed VaultSelect HQ inspection with 0 discrepancies. Packaging was immaculate and serial matched 100%.',
+        verified_inspection: true,
+      },
+      {
+        id: 'rev-2',
+        buyer_name: 'Elena M.',
+        rating: 5,
+        date: '1 month ago',
+        item_bought: 'iPhone 16 Pro Max 256GB',
+        comment: 'Battery health came back at 99% just as declared in the listing. Super reliable seller.',
+        verified_inspection: true,
+      },
+      {
+        id: 'rev-3',
+        buyer_name: 'Dimitris P.',
+        rating: 4.5,
+        date: '2 months ago',
+        item_bought: 'Sony WH-1000XM5',
+        comment: 'Shipped to HQ the same day I placed the order. Smooth transaction.',
+        verified_inspection: true,
+      },
+    ],
+  },
+  default_unverified: {
+    rating: 4.6,
+    reviewCount: 3,
+    passedChecks: 2,
+    reviews: [
+      {
+        id: 'rev-4',
+        buyer_name: 'Maria S.',
+        rating: 5,
+        date: '3 weeks ago',
+        item_bought: 'Nintendo Switch OLED',
+        comment: 'Everything matched the photos and inspection report.',
+        verified_inspection: true,
+      },
+      {
+        id: 'rev-5',
+        buyer_name: 'Giorgos T.',
+        rating: 4,
+        date: '2 months ago',
+        item_bought: 'AirPods Max',
+        comment: 'Good condition overall, fast dispatch to HQ.',
+        verified_inspection: false,
+      },
+    ],
+  },
+};
+
+export function getSellerTrustProfile(sellerName: string, sellerVerified: boolean): SellerTrustProfile {
+  if (SELLER_PROFILES_BY_NAME[sellerName]) {
+    return SELLER_PROFILES_BY_NAME[sellerName];
+  }
+  return sellerVerified ? SELLER_PROFILES_BY_NAME.default_verified : SELLER_PROFILES_BY_NAME.default_unverified;
+}
