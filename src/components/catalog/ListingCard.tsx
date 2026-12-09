@@ -1,6 +1,7 @@
+import { BadgeCheck, Star } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import ListingBadges from '@/components/catalog/ListingBadges';
-import { CATEGORY_LABELS } from '@/lib/constants';
+import { CATEGORY_LABELS, getSellerTrustProfile } from '@/lib/constants';
 import { formatEur } from '@/lib/format';
 import type { Listing } from '@/types';
 
@@ -10,6 +11,8 @@ interface ListingCardProps {
 }
 
 export default function ListingCard({ listing, onOpen }: ListingCardProps) {
+  const trust = getSellerTrustProfile(listing.seller_name, listing.seller_verified);
+
   return (
     <button
       type="button"
@@ -27,11 +30,27 @@ export default function ListingCard({ listing, onOpen }: ListingCardProps) {
         <div className="absolute left-3 top-3">
           <Badge>{CATEGORY_LABELS[listing.category]}</Badge>
         </div>
+        {listing.seller_verified && (
+          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full border border-emerald-400/30 bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            <BadgeCheck className="h-3.5 w-3.5" />
+            Verified
+          </div>
+        )}
       </div>
 
       <div className="space-y-4 p-4">
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <h3 className="text-base font-semibold leading-snug text-slate-50">{listing.title}</h3>
+
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+            <span className="truncate font-medium text-slate-300">{listing.seller_name}</span>
+            <span className="flex shrink-0 items-center gap-1 font-semibold text-gold-300">
+              <Star className="h-3.5 w-3.5 fill-gold-300 text-gold-300" />
+              {trust.rating.toFixed(1)}
+              <span className="font-normal text-slate-400">({trust.reviewCount})</span>
+            </span>
+          </div>
+
           <ListingBadges listing={listing} />
         </div>
 
